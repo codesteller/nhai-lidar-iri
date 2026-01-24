@@ -1,7 +1,49 @@
 [project]
 name = "nhai-lidar-iri"
 version = "0.1.0"
-description = "Add your description here"
+description = "Road IRI Computation from 128 Channel Lidar Sensor Data"
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = []
+authors = [
+    {name = "Pallab Maji", email = "pallab.maji@gahanai.com"}
+]
+requires-python = ">=3.10"
+dependencies = [
+    # Core packages already in Docker: numpy, scipy, matplotlib, pandas, 
+    # scikit-image, ouster-sdk, open3d, opencv (with CUDA)
+    # ROS2 packages available in Docker: rosbag2_py, rclpy
+    "pyyaml>=6.0",
+    "tqdm>=4.65.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "black>=23.7.0",
+    "flake8>=6.1.0",
+    "mypy>=1.5.0",
+]
+
+[project.scripts]
+nhai-extract = "nhai_lidar_iri.cli.extract_v2:main"
+nhai-info = "nhai_lidar_iri.cli.info:main"
+nhai-view = "nhai_lidar_iri.cli.view:main"
+
+[build-system]
+requires = ["setuptools>=64.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["nhai_lidar_iri*"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true

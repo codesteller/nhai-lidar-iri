@@ -1,0 +1,13 @@
+Transform: lidar_128_top_lidar → drwig_radar_link
+Matrix:
+  0.0001    0.0140   -0.9999    0.0500
+ -1.0000    0.0087    0.0000    0.1500
+  0.0087    0.9999    0.0140   -0.0020
+  0.0000    0.0000    0.0000    1.0000
+
+URDF Snippet:
+<joint name="joint_lidar_128_top_lidar_to_drwig_radar_link" type="fixed">
+  <parent link="lidar_128_top_lidar" />
+  <child link="drwig_radar_link" />
+  <origin xyz="0.04997684998111058 0.14999428845962565 -0.002006961747559402" rpy="1.556833161173481 -0.008725795599891227 -1.5706744806936093" />
+</joint>
