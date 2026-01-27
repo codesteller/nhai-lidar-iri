@@ -1,5 +1,38 @@
 # TODO: NHAI Lidar IRI Project Tasks
 
+## Recent Achievements 🎉
+
+### Time-Window Data Extraction (Completed: Jan 27, 2026)
+Successfully implemented comprehensive time-window extraction for all sensors:
+
+**Features Implemented:**
+- ✅ Time-window filtering for all sensor types (IMU, GNSS, cameras, lidars)
+- ✅ HDF5 storage for time-series data (IMU at 201.6 Hz, GNSS at 10 Hz)
+- ✅ Camera image extraction with time filtering (JPEG format, ~30 Hz)
+- ✅ LiDAR point cloud extraction with time filtering (PLY format, ~8 Hz)
+- ✅ Fixed critical timestamp bug (using bag recording time vs message header time)
+- ✅ CLI support with `--start-time` and `--end-time` parameters
+- ✅ Example script (`example_data_extraction.py`) with 3 usage patterns
+- ✅ Comprehensive testing with multiple time windows (0-10s, 100-110s)
+
+**Verified Extraction Rates:**
+- IMU: 1,933-2,021 msgs/10s (target: ~2,016)
+- GNSS: 98-100 msgs/10s (target: ~100)
+- Top Camera: 260-300 frames/10s (target: ~300)
+- Front Camera: 260-300 frames/10s (target: ~300)
+- Top Lidar: 75-88 clouds/10s (target: ~80)
+- Front Lidar: 77-87 clouds/10s (target: ~80)
+
+**Files Modified:**
+- `src/nhai_lidar_iri/extraction/timeseries_extractor.py` - Added time filtering
+- `src/nhai_lidar_iri/visualization/rosbag_viewer.py` - Fixed timestamp handling
+- `src/nhai_lidar_iri/cli/extract_v2.py` - Added CLI time parameters
+- `src/nhai_lidar_iri/cli/view.py` - Added CLI time parameters
+- `tests/test_10s_extraction_all_sensors.py` - Comprehensive validation test
+- `example_data_extraction.py` - User-friendly example script
+
+---
+
 ## Phase 1: Ground Segmentation (Current Priority)
 
 ### 1.1 Project Structure Setup ✅
@@ -13,16 +46,20 @@
 - [x] Create `src/nhai_lidar_iri/utils/` directory for utilities
 - [x] Create `tests/` directory structure
 
-### 1.2 Data Extraction from ROSBags
+### 1.2 Data Extraction from ROSBags ✅
 - [x] Implement rosbag2 reader utility
 - [x] Implement message deserializers (PointCloud2, CompressedImage, Image)
 - [x] Implement visualization tools for sensor data (live view and save to disk)
 - [x] Create CLI commands (`nhai-info`, `nhai-view`)
 - [x] Add frame saving functionality (JPG for images, PLY for point clouds)
-- [ ] Implement organized batch extraction with proper directory structure
+- [x] Implement time-window extraction (start_time/end_time filtering)
+- [x] Extract IMU data to HDF5 with time-window support
+- [x] Extract GNSS data to HDF5 with time-window support
+- [x] Extract camera images (both top and front) with time filtering
+- [x] Extract lidar point clouds (both top and front) with time filtering
+- [x] Fix timestamp handling (use bag recording time instead of message header time)
+- [x] Create example extraction script (`example_data_extraction.py`)
 - [ ] Extract camera calibration info (`/camera1/camera_info`, `/camera2/camera_info`)
-- [ ] Extract IMU data (`/imu/data`)
-- [ ] Extract GNSS data (`/gnss/fix`)
 - [ ] Add progress tracking with tqdm for batch extraction
 - [ ] Implement data validation checks
 - [ ] Add extraction metadata (timestamps, frame correspondence)
@@ -144,23 +181,32 @@
 - [ ] Add 3D visualization with Open3D
 - [ ] Generate validation reports with metrics
 
-### 1.7 CLI Implementation
-- [ ] Implement `nhai-info` command for rosbag metadata
-  - [ ] Display available topics
-  - [ ] Show message counts per topic
-  - [ ] Display recording duration
-  - [ ] Show timestamp ranges
-  - [ ] List sensor configurations detected
-- [ ] Implement `nhai-extract` command for data extraction
-  - [ ] Add topic selection options
-  - [ ] Add time range filtering (--start-time, --end-time)
-  - [ ] Add output directory specification
-  - [ ] Add format options (PCD, NPY, images)
-  - [ ] Add frame decimation options
-  - [ ] Add dry-run mode
-- [ ] Add comprehensive help messages
-- [ ] Add logging configuration options
-- [ ] Create example usage documentation
+### 1.7 CLI Implementation ✅ (Partial)
+- [x] Implement `nhai-info` command for rosbag metadata
+  - [x] Display available topics
+  - [x] Show message counts per topic
+  - [x] Display recording duration
+  - [x] Show timestamp ranges
+  - [x] List sensor configurations detected
+- [x] Implement `nhai-view` command for interactive visualization
+  - [x] View camera images with controls
+  - [x] View lidar point clouds with Open3D
+  - [x] Add time range filtering (--start-time, --end-time)
+  - [x] Add frame skipping options (--skip-frames)
+  - [x] Add save-to-disk functionality
+- [x] Implement `nhai-extract` command for batch extraction
+  - [x] Add time range filtering (--start-time, --end-time)
+  - [x] Add output directory specification
+  - [x] Extract IMU/GNSS to HDF5 format
+  - [x] Extract cameras to JPEG format
+  - [x] Extract lidars to PLY format
+- [x] Add comprehensive help messages
+- [x] Add logging configuration options
+- [x] Create example usage documentation (`example_data_extraction.py`)
+- [ ] Add topic selection options (currently hardcoded)
+- [ ] Add format options (PCD, NPY as alternatives)
+- [ ] Add dry-run mode
+- [ ] Add progress tracking with tqdm
 
 ---
 
