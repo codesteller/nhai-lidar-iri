@@ -70,6 +70,13 @@ logs
 # UV Related
 .python-version
 
+# Python package build artifacts
+*.egg-info/
+dist/
+build/
+
 # Project specific
 NHAI_rosbags
+data/
+logs/
 
