@@ -150,15 +150,95 @@ Successfully implemented comprehensive time-window extraction for all sensors:
   - [ ] Sync offset distribution plots
   - [ ] Gap/dropout visualization
 
-### 1.4 Extrinsic Calibration Module
-- [ ] Load calibration matrices from `calibration/` folder
-- [ ] Parse transformation matrices (4x4 homogeneous)
-- [ ] Parse URDF joint definitions
-- [ ] Implement Lidar-to-Camera transformation functions
-- [ ] Handle TOP sensor pair transformations
-- [ ] Handle FRONT sensor pair transformations
-- [ ] Create calibration validation tools
-- [ ] Add unit tests for transformation accuracy
+### 1.4 LiDAR-Camera Calibration & Projection Module
+**Goal**: Implement calibration loading and LiDAR-to-camera projection pipeline for overlay visualization
+
+#### 1.4.1 Phase A: Calibration Foundation (Priority 1)
+- [ ] Implement `IntrinsicExtractor` class (`calibration/intrinsic_extractor.py`)
+  - [ ] Extract camera intrinsic parameters from `/camera_info` topics
+  - [ ] Parse K matrix (3x3), distortion coefficients, image dimensions
+  - [ ] Return structured `CameraIntrinsics` dataclass
+  - [ ] Support both `/camera1/camera_info` and `/camera2/camera_info`
+- [ ] Implement `ExtrinsicLoader` class (`calibration/extrinsic_loader.py`)
+  - [ ] Load and parse `Top_Lidar_Camera_Extrinsics` file
+  - [ ] Load and parse `FB_Camera_Lidar_extrinsics` file
+  - [ ] Parse 4x4 transformation matrices (lidar → camera)
+  - [ ] Parse URDF joint definitions (xyz, rpy)
+  - [ ] Validate matrix properties (orthogonality, determinant)
+- [ ] Implement `PinholeCamera` class (`calibration/camera_model.py`)
+  - [ ] Initialize with intrinsic parameters
+  - [ ] Implement 3D to 2D projection (pinhole model)
+  - [ ] Handle lens distortion (optional, if needed)
+  - [ ] Filter out-of-bounds projections
+  - [ ] Return pixel coordinates and validity mask
+- [ ] Create unit tests for calibration module
+  - [ ] Test intrinsic extraction from sample rosbag
+  - [ ] Test extrinsic matrix loading and parsing
+  - [ ] Test camera projection with known 3D points
+  - [ ] Validate coordinate transformations
+
+#### 1.4.2 Phase B: Projection Pipeline (Priority 2)
+- [ ] Implement `LidarProjector` class (`projection/lidar_projector.py`)
+  - [ ] Initialize with extrinsics and camera model
+  - [ ] Transform LiDAR points from lidar frame to camera frame
+  - [ ] Filter points behind camera (Z < 0)
+  - [ ] Project 3D points to 2D image plane
+  - [ ] Return pixel coordinates, depths, and valid indices
+- [ ] Implement `DepthColorizer` class (`projection/depth_colorizer.py`)
+  - [ ] Create depth-based color maps (jet, turbo, viridis, hot)
+  - [ ] Map depth values to RGB colors
+  - [ ] Support configurable depth range (min/max)
+  - [ ] Handle outliers and edge cases
+- [ ] Implement `OverlayRenderer` class (`projection/overlay_renderer.py`)
+  - [ ] Render colored points on camera images
+  - [ ] Support multiple rendering modes (scatter, dense, side-by-side)
+  - [ ] Configurable point size and opacity
+  - [ ] Handle overlapping points (z-buffering)
+- [ ] Create unit tests for projection pipeline
+  - [ ] Test LiDAR-to-camera transformation
+  - [ ] Test depth colorization schemes
+  - [ ] Test overlay rendering on sample images
+
+#### 1.4.3 Phase C: Visualization & CLI (Priority 3)
+- [ ] Enhance `OverlayViewer` class (`visualization/overlay_viewer.py`)
+  - [ ] Interactive overlay visualization
+  - [ ] Frame navigation (next/prev)
+  - [ ] Toggle overlay on/off
+  - [ ] Change color schemes dynamically
+  - [ ] Adjust point size
+  - [ ] Save current frame
+- [ ] Implement `BatchOverlayGenerator` class
+  - [ ] Generate overlays for entire rosbag or time range
+  - [ ] Organized output directory structure
+  - [ ] Support both TOP and FRONT sensor pairs
+  - [ ] Progress tracking with tqdm
+- [ ] Create `nhai-overlay` CLI command (`cli/overlay.py`)
+  - [ ] `view` mode: Interactive visualization
+  - [ ] `generate` mode: Batch overlay generation
+  - [ ] `validate` mode: Calibration validation
+  - [ ] Support `--sensor {top,front}` selection
+  - [ ] Support time range filtering
+- [ ] Create example overlay script
+  - [ ] Simple usage examples
+  - [ ] Different color schemes
+  - [ ] Batch processing demo
+
+#### 1.4.4 Phase D: Advanced Features (Priority 4 - Future)
+- [ ] Implement segmentation-aware overlay rendering
+  - [ ] Color-code ground vs non-ground points
+  - [ ] Multiple segmentation class support
+- [ ] Implement video generation from overlay frames
+  - [ ] Stitch frames into MP4 video
+  - [ ] Add timestamp overlay
+  - [ ] Side-by-side layout option
+- [ ] Implement projection quality metrics
+  - [ ] Coverage percentage calculation
+  - [ ] Depth distribution histograms
+  - [ ] Edge alignment validation tools
+- [ ] Add calibration validation tools
+  - [ ] Visual inspection helpers
+  - [ ] Checkerboard detection (if available)
+  - [ ] Reprojection error computation
 
 ### 1.5 Ground Segmentation Algorithm
 - [ ] Implement RANSAC-based plane fitting for ground detection
