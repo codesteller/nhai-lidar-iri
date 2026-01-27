@@ -13,6 +13,7 @@ dependencies = [
     # ROS2 packages available in Docker: rosbag2_py, rclpy
     "pyyaml>=6.0",
     "tqdm>=4.65.0",
+    "h5py>=3.8.0",
 ]
 
 [project.optional-dependencies]

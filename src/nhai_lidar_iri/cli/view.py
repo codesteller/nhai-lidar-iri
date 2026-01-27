@@ -96,6 +96,16 @@ Controls:
         help="Maximum number of frames to save (default: all)",
     )
     parser.add_argument(
+        "--start-time",
+        type=float,
+        help="Start time in seconds from bag start",
+    )
+    parser.add_argument(
+        "--end-time",
+        type=float,
+        help="End time in seconds from bag start",
+    )
+    parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -116,7 +126,9 @@ Controls:
                 args.camera, 
                 skip_frames=args.skip,
                 save_dir=save_dir,
-                max_frames=args.max_frames
+                max_frames=args.max_frames,
+                start_time=args.start_time,
+                end_time=args.end_time
             )
         elif args.cameras:
             if args.save:
@@ -129,7 +141,9 @@ Controls:
                 skip_frames=args.skip,
                 point_size=args.point_size,
                 save_dir=save_dir,
-                max_frames=args.max_frames
+                max_frames=args.max_frames,
+                start_time=args.start_time,
+                end_time=args.end_time
             )
         else:
             logger.error("Please specify --camera, --cameras, or --lidar")

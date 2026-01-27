@@ -78,4 +78,5 @@ build/
 # Project specific
 NHAI_rosbags
 data/
+logs/
 

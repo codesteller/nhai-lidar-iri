@@ -67,7 +67,9 @@ class ROSBagViewer:
         window_name: Optional[str] = None,
         skip_frames: int = 1,
         save_dir: Optional[Path] = None,
-        max_frames: Optional[int] = None
+        max_frames: Optional[int] = None,
+        start_time: Optional[float] = None,
+        end_time: Optional[float] = None
     ) -> None:
         """
         View camera images from a topic.
@@ -78,6 +80,8 @@ class ROSBagViewer:
             skip_frames: Skip every N frames for faster playback
             save_dir: If provided, save frames to this directory instead of displaying
             max_frames: Maximum number of frames to process
+            start_time: Start time in seconds from bag start (None = from beginning)
+            end_time: End time in seconds from bag start (None = until end)
         """
         if not HAS_CV2:
             raise ImportError("OpenCV is required for camera visualization")
@@ -104,6 +108,17 @@ class ROSBagViewer:
             logger.info(f"Message type: {topic_info.msg_type}")
             logger.info(f"Total messages: {topic_info.msg_count}")
             
+            # Get bag start time for relative time filtering
+            bag_info = reader.get_bag_info()
+            bag_start_time = bag_info.start_time_sec
+            
+            # Calculate absolute time bounds
+            time_min = bag_start_time + (start_time or 0)
+            time_max = bag_start_time + (end_time if end_time is not None else float('inf'))
+            
+            if start_time is not None or end_time is not None:
+                logger.info(f"Time window: {start_time or 0:.2f}s to {end_time or 'end'}s")
+            
             if use_display:
                 logger.info("Controls: [SPACE] pause/resume, [Q] quit, [N] next frame (when paused)")
                 try:
@@ -120,13 +135,25 @@ class ROSBagViewer:
             
             # Iterate through messages
             while reader._reader.has_next():
-                topic_name, data, timestamp = reader._reader.read_next()
+                topic_name, data, timestamp_ns = reader._reader.read_next()
                 
                 if topic_name != topic:
                     continue
                 
+                # Convert bag timestamp to seconds
+                bag_timestamp_sec = timestamp_ns / 1e9
+                
+                # Apply time window filter FIRST (before deserialization)
+                if bag_timestamp_sec < time_min:
+                    continue
+                if bag_timestamp_sec > time_max:
+                    logger.info(f"Reached end time: {end_time}s")
+                    break
+                
                 frame_idx += 1
-                if frame_idx % skip_frames != 0:
+                
+                # Skip frames if skip_frames > 0
+                if skip_frames > 0 and frame_idx % (skip_frames + 1) != 0:
                     continue
                 
                 # Check max frames limit
@@ -147,11 +174,8 @@ class ROSBagViewer:
                     if image is None:
                         continue
                     
-                    # Get timestamp
-                    _, timestamp_sec = get_message_timestamp(msg)
-                    
                     # Add info overlay
-                    info_text = f"Frame: {frame_idx}/{topic_info.msg_count} | Time: {timestamp_sec:.3f}s"
+                    info_text = f"Frame: {frame_idx}/{topic_info.msg_count} | Time: {bag_timestamp_sec:.3f}s"
                     cv2.putText(
                         image, info_text, (10, 30),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2
@@ -159,7 +183,7 @@ class ROSBagViewer:
                     
                     if save_dir:
                         # Save to disk
-                        frame_filename = f"frame_{saved_count:06d}_{timestamp_sec:.3f}.jpg"
+                        frame_filename = f"frame_{saved_count:06d}_{bag_timestamp_sec:.3f}.jpg"
                         frame_path = save_dir / frame_filename
                         cv2.imwrite(str(frame_path), image)
                         saved_count += 1
@@ -201,7 +225,9 @@ class ROSBagViewer:
         skip_frames: int = 1,
         point_size: float = 1.0,
         save_dir: Optional[Path] = None,
-        max_frames: Optional[int] = None
+        max_frames: Optional[int] = None,
+        start_time: Optional[float] = None,
+        end_time: Optional[float] = None
     ) -> None:
         """
         View point cloud from a topic using Open3D.
@@ -212,6 +238,8 @@ class ROSBagViewer:
             point_size: Point size for rendering
             save_dir: Directory to save PLY files (if None, display interactively)
             max_frames: Maximum number of frames to save (None = all)
+            start_time: Start time in seconds from bag start (None = from beginning)
+            end_time: End time in seconds from bag start (None = until end)
         """
         if not HAS_O3D:
             raise ImportError("Open3D is required for point cloud visualization")
@@ -228,6 +256,17 @@ class ROSBagViewer:
             logger.info(f"Viewing point cloud: {topic}")
             logger.info(f"Message type: {topic_info.msg_type}")
             logger.info(f"Total messages: {topic_info.msg_count}")
+            
+            # Get bag start time for relative time filtering
+            bag_info = reader.get_bag_info()
+            bag_start_time = bag_info.start_time_sec
+            
+            # Calculate absolute time bounds
+            time_min = bag_start_time + (start_time or 0)
+            time_max = bag_start_time + (end_time if end_time is not None else float('inf'))
+            
+            if start_time is not None or end_time is not None:
+                logger.info(f"Time window: {start_time or 0:.2f}s to {end_time or 'end'}s")
             
             # Setup save or display mode
             if save_dir:
@@ -263,13 +302,25 @@ class ROSBagViewer:
                     logger.info(f"Reached maximum frames limit: {max_frames}")
                     break
                 
-                topic_name, data, timestamp = reader._reader.read_next()
+                topic_name, data, timestamp_ns = reader._reader.read_next()
                 
                 if topic_name != topic:
                     continue
                 
+                # Convert bag timestamp to seconds
+                bag_timestamp_sec = timestamp_ns / 1e9
+                
+                # Apply time window filter FIRST (before deserialization)
+                if bag_timestamp_sec < time_min:
+                    continue
+                if bag_timestamp_sec > time_max:
+                    logger.info(f"Reached end time: {end_time}s")
+                    break
+                
                 frame_idx += 1
-                if frame_idx % skip_frames != 0:
+                
+                # Skip frames if skip_frames > 0
+                if skip_frames > 0 and frame_idx % (skip_frames + 1) != 0:
                     continue
                 
                 # Deserialize message
@@ -293,12 +344,9 @@ class ROSBagViewer:
                         # Default white color
                         pcd.paint_uniform_color([0.7, 0.7, 0.7])
                     
-                    # Get timestamp
-                    _, timestamp_sec = get_message_timestamp(msg)
-                    
                     if save_dir:
                         # Save to disk as PLY file
-                        frame_filename = f"pointcloud_{saved_count:06d}_{timestamp_sec:.3f}.ply"
+                        frame_filename = f"pointcloud_{saved_count:06d}_{bag_timestamp_sec:.3f}.ply"
                         frame_path = save_dir / frame_filename
                         o3d.io.write_point_cloud(str(frame_path), pcd)
                         saved_count += 1
@@ -387,7 +435,9 @@ class ROSBagViewer:
                     continue
                 
                 frame_idx += 1
-                if frame_idx % skip_frames != 0:
+                
+                # Skip frames if skip_frames > 0
+                if skip_frames > 0 and frame_idx % (skip_frames + 1) != 0:
                     continue
                 
                 window_name, topic_info = windows[topic_name]

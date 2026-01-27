@@ -1,9 +1,13 @@
 # Road IRI Computation from 128 Channel Lidar Sensor Data
 This repository contains code and documentation for computing road IRI (International Roughness Index) using data collected from a 128 channel Lidar sensor. The IRI is a standard measure used to evaluate the smoothness of road surfaces, which is crucial for vehicle dynamics, ride quality, and road maintenance planning.
 
-📋 **[View Detailed TODO List](TODO.md)** - Track project progress and upcoming tasks
+## Documentation
 
-🚀 **[Quick Start Guide](QUICKSTART.md)** - Get started with visualization and data inspection
+📋 **[TODO List](docs/TODO.md)** - Track project progress and upcoming tasks
+
+🚀 **[Quick Start Guide](docs/QUICKSTART.md)** - Get started with visualization and data inspection
+
+🐳 **[Docker GUI Setup](docs/DOCKER_GUI.md)** - Configure Docker with GUI support for visualization
 
 ## Features
 - **Lidar-Camera Extrinsic Calibration**: Tools to perform extrinsic calibration between Lidar and camera sensors to ensure accurate data alignment.
@@ -115,7 +119,22 @@ To set up the local development environment, follow these steps:
     - CMake >= 3.16
     - Open3D
     - Ouster SDK
-3. Clone this repository into your ROS workspace:
+3. Clone this repository into your ROS workspace: 
+    ```bash
+    source /opt/ros/humble/setup.bash
+    git clone https://github.com/codesteller/nhai-lidar-iri.git
+    cd nhai-lidar-iri
+    git checkout feature/extract-ground-segmentation
+    ```
+4. Install python packages:
+    ```bash
+    pip install -e .
+    ```
+5. Run the Data Extraction script:
+    ```bash
+    python3 scripts/extract_lidar_image_data.py --rosbag_path <path_to_rosbag> --output_dir <output_directory>
+    ```
+
 
 
  

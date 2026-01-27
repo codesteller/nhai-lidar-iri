@@ -28,6 +28,17 @@ RUN apt-get update && apt-get install -y \
     python3-dev \
     python3-venv \
     software-properties-common \
+    # GUI support libraries for OpenCV
+    libgtk-3-dev \
+    libgtk2.0-dev \
+    libgtkglext1-dev \
+    libvtk9-dev \
+    libgl1-mesa-glx \
+    libglu1-mesa-dev \
+    freeglut3-dev \
+    mesa-utils \
+    x11-apps \
+    libxcb-xinerama0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Set locale
@@ -83,6 +94,12 @@ RUN wget -O opencv.zip https://github.com/opencv/opencv/archive/${OPENCV_VERSION
         # 7.5=Turing, 8.0=Ampere, 8.6=Ampere(GeForce), 8.9=Ada
         -D CUDA_ARCH_BIN=7.5,8.0,8.6,8.9 \
         -D WITH_TBB=ON \
+        # Enable GUI support
+        -D WITH_GTK=ON \
+        -D WITH_GTK_2_X=ON \
+        -D WITH_OPENGL=ON \
+        -D WITH_VTK=ON \
+        # Python bindings
         -D BUILD_opencv_python3=ON \
         -D HAVE_opencv_python3=ON \
         -D PYTHON3_EXECUTABLE=$(which python3) \
@@ -102,6 +119,12 @@ RUN pip install --upgrade pip "setuptools<80" wheel "numpy<2"
 # Source ROS setup
 ENV SHELL=/bin/bash
 RUN echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+
+# Note: For GUI applications (OpenCV imshow, Open3D visualization):
+# - Ensure X11 forwarding is enabled (run_docker.sh handles this)
+# - Run: xhost +local:docker (before starting container)
+# - Environment variables DISPLAY and QT_X11_NO_MITSHM=1 must be set
+# - Volume mount: -v /tmp/.X11-unix:/tmp/.X11-unix
 
 WORKDIR /workspace
 

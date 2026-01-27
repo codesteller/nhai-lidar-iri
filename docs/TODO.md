@@ -15,18 +15,105 @@
 
 ### 1.2 Data Extraction from ROSBags
 - [x] Implement rosbag2 reader utility
-- [ ] Extract Lidar point clouds (`/lidar_128/points`, `/lidar_128_top/points`)
-- [ ] Extract camera images (`/camera1/image_raw/compressed`, `/camera2/image_raw/compressed`)
+- [x] Implement message deserializers (PointCloud2, CompressedImage, Image)
+- [x] Implement visualization tools for sensor data (live view and save to disk)
+- [x] Create CLI commands (`nhai-info`, `nhai-view`)
+- [x] Add frame saving functionality (JPG for images, PLY for point clouds)
+- [ ] Implement organized batch extraction with proper directory structure
 - [ ] Extract camera calibration info (`/camera1/camera_info`, `/camera2/camera_info`)
 - [ ] Extract IMU data (`/imu/data`)
 - [ ] Extract GNSS data (`/gnss/fix`)
-- [ ] Implement time synchronization across sensors suing timestamps (ROS time based soft synchronization)
-- [ ] Implement timestamp synchronization between sensors
-- [ ] Create organized output format for extracted data
-- [ ] Add progress tracking with tqdm
+- [ ] Add progress tracking with tqdm for batch extraction
 - [ ] Implement data validation checks
+- [ ] Add extraction metadata (timestamps, frame correspondence)
 
-### 1.3 Extrinsic Calibration Module
+### 1.3 Sensor Synchronization
+**Goal**: Implement soft timestamp synchronization for multi-sensor data alignment
+
+#### 1.3.1 Timestamp Analysis & Index Building
+- [ ] Implement `TimestampExtractor` class
+  - [ ] Extract all timestamps from rosbag for each sensor
+  - [ ] Store timestamps with message indices
+  - [ ] Support for all sensor topics (2 lidars, 2 cameras, IMU, GNSS)
+- [ ] Implement `SyncAnalyzer` class
+  - [ ] Analyze timing patterns per sensor
+  - [ ] Calculate average rates (FPS/Hz)
+  - [ ] Detect timing jitter and gaps
+  - [ ] Identify systematic time offsets between sensors
+  - [ ] Generate timing statistics report
+
+#### 1.3.2 Synchronization Index Builders
+- [ ] Implement `SensorPairSynchronizer` base class
+  - [ ] Nearest neighbor matching algorithm
+  - [ ] Configurable time difference threshold
+  - [ ] Handle out-of-order messages
+  - [ ] Generate sync quality metrics (% matched, avg offset, max offset)
+- [ ] Implement `TopPairSynchronizer` (Lidar TOP ↔ Camera1)
+  - [ ] Sync `/lidar_128_top/points` with `/camera1/image_raw/compressed`
+  - [ ] Build top_sync_index: {lidar_idx: camera_idx, time_diff}
+  - [ ] Validate sync quality
+- [ ] Implement `FrontPairSynchronizer` (Lidar FRONT ↔ Camera2)
+  - [ ] Sync `/lidar_128/points` with `/camera2/image_raw/compressed`
+  - [ ] Build front_sync_index: {lidar_idx: camera_idx, time_diff}
+  - [ ] Validate sync quality
+
+#### 1.3.3 Cross-Sensor Synchronization (Future)
+- [ ] Implement `CrossPairSynchronizer` (TOP ↔ FRONT)
+  - [ ] Sync both lidar-camera pairs to common timeline
+  - [ ] Build cross_sync_index: {top_idx: front_idx}
+  - [ ] Handle tighter timing constraints
+  - [ ] Support for multi-sensor tuple extraction
+- [ ] Implement `IMUSynchronizer`
+  - [ ] Window-based IMU message aggregation
+  - [ ] Sync IMU data to lidar timestamps
+  - [ ] Support for multiple IMU messages per lidar frame
+- [ ] Implement `GNSSSynchronizer`
+  - [ ] Sync GNSS fixes to lidar timestamps
+  - [ ] Handle lower GNSS rates (~1-10 Hz)
+
+#### 1.3.4 Synchronized Extraction
+- [ ] Implement `SynchronizedExtractor` class
+  - [ ] Use sync indices for deterministic extraction
+  - [ ] Extract TOP pair (lidar + camera)
+  - [ ] Extract FRONT pair (lidar + camera)
+  - [ ] Extract cross-synced tuples (optional)
+  - [ ] Support for partial sensor extraction
+  - [ ] Handle missing data gracefully
+- [ ] Implement extraction output formats
+  - [ ] Organized directory structure per sensor pair
+  - [ ] Timestamp-based filename convention
+  - [ ] Metadata JSON with sync information
+  - [ ] Frame correspondence mapping file
+
+#### 1.3.5 Configuration & CLI
+- [ ] Create `SyncConfig` dataclass
+  - [ ] Per-pair time difference thresholds
+  - [ ] Cross-sync parameters
+  - [ ] Sensor inclusion flags (IMU, GNSS)
+  - [ ] Reference sensor selection
+  - [ ] Interpolation vs nearest neighbor
+- [ ] Add `--sync` mode to `nhai-extract` command
+  - [ ] Analyze mode: generate sync report only
+  - [ ] Extract mode: synchronized extraction
+  - [ ] Sync configuration file support (YAML)
+  - [ ] Visualization of sync quality
+
+#### 1.3.6 Validation & Reporting
+  - [ ] Implement `SyncValidator` class
+  - [ ] Validate sync index integrity
+  - [ ] Check for temporal consistency
+  - [ ] Detect and report outliers
+  - [ ] Generate comprehensive sync reports
+  - [ ] Per-pair sync statistics
+  - [ ] Timing histograms and plots
+  - [ ] Gap analysis
+  - [ ] Recommendations for threshold tuning
+  - [ ] Create sync quality visualization
+  - [ ] Timeline plot showing all sensors
+  - [ ] Sync offset distribution plots
+  - [ ] Gap/dropout visualization
+
+### 1.4 Extrinsic Calibration Module
 - [ ] Load calibration matrices from `calibration/` folder
 - [ ] Parse transformation matrices (4x4 homogeneous)
 - [ ] Parse URDF joint definitions
@@ -36,7 +123,7 @@
 - [ ] Create calibration validation tools
 - [ ] Add unit tests for transformation accuracy
 
-### 1.4 Ground Segmentation Algorithm
+### 1.5 Ground Segmentation Algorithm
 - [ ] Implement RANSAC-based plane fitting for ground detection
 - [ ] Implement iterative ground plane refinement
 - [ ] Add configurable parameters (distance threshold, angle threshold)
@@ -47,7 +134,7 @@
 - [ ] Consider alternative: Patchwork++ algorithm
 - [ ] Consider alternative: Cloth Simulation Filter (CSF)
 
-### 1.5 Validation & Visualization
+### 1.6 Validation & Visualization
 - [ ] Project Lidar points onto camera images using extrinsics
 - [ ] Implement color-coding for ground vs non-ground points
 - [ ] Create visualization overlays (Lidar on camera image)
@@ -57,7 +144,7 @@
 - [ ] Add 3D visualization with Open3D
 - [ ] Generate validation reports with metrics
 
-### 1.6 CLI Implementation
+### 1.7 CLI Implementation
 - [ ] Implement `nhai-info` command for rosbag metadata
   - [ ] Display available topics
   - [ ] Show message counts per topic
