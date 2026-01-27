@@ -10,5 +10,10 @@ This module provides visualization utilities for:
 """
 
 from .rosbag_viewer import ROSBagViewer
+from .overlay_viewer import OverlayViewer, ViewerConfig
 
-__all__ = ["ROSBagViewer"]
+__all__ = [
+    "ROSBagViewer",
+    "OverlayViewer",
+    "ViewerConfig",
+]

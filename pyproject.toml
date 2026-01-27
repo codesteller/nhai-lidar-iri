@@ -28,6 +28,7 @@ dev = [
 nhai-extract = "nhai_lidar_iri.cli.extract_v2:main"
 nhai-info = "nhai_lidar_iri.cli.info:main"
 nhai-view = "nhai_lidar_iri.cli.view:main"
+nhai-overlay = "nhai_lidar_iri.cli.overlay:main"
 
 [build-system]
 requires = ["setuptools>=64.0.0", "wheel"]
